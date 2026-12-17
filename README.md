@@ -1,4 +1,4 @@
-# Event-to-incident autopilot
+<h1 align="center">Event to Incident Autopilot</h1>
 
 SLOs defined as code, burn-rate alerts that are tested like code, and
 monitoring events turned into deduplicated incidents, on a small demo of a
