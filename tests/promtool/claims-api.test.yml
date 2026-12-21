@@ -1,0 +1,153 @@
+# Alert unit tests: `make test-rules` (promtool test rules).
+# Each case feeds Prometheus synthetic counters, one sample per minute, and
+# checks which burn-rate alerts fire. These are the cases to talk through in,
+# and a flood of client errors doesn't count against the SLO.
+rule_files:
+  - ../../generated/prometheus/claims-api.rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 1. Real outage: 10% of claim submissions fail for 2 hours.
+  #    10% is a 20x burn rate on a 99.5% SLO: the 28-day budget would be
+  #    gone in about 34 hours. Page.
+  - name: sustained 10% errors pages
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="201"}'
+        values: '0+90x120'
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="503"}'
+        values: '0+10x120'
+    promql_expr_test:
+      - expr: round(slo:burn_rate:1h{slo="submit-availability"}, 0.01)
+        eval_time: 90m
+        exp_samples:
+          - labels: '{service="claims-api",slo="submit-availability",sli_type="availability"}'
+            value: 20
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: ClaimsApiSubmitAvailabilityFastBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service: claims-api
+              slo: submit-availability
+              sli_type: availability
+              team: claims-platform
+            exp_annotations:
+              summary: "claims-api submit-availability: error budget burning fast"
+              description: "SLO: 99.5% claim submissions that the server handles without error over 28d. Fires on 2% of the 28d budget in 1h (burn rate 13.44x, budget gone in ~50h) or 5% of the 28d budget in 6h (burn rate 5.6x, budget gone in ~120h). Error ratio over the long window: 10%."
+              journey: Member submits a claim and receives a confirmation
+              runbook_url: docs/RUNBOOK-claims-api.md
+
+  # 2. Short blip: 2 minutes of total failure after 10 healthy hours.
+  #    That spends about 1% of the 28-day budget. No page, no ticket.
+  - name: two-minute blip does not page
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="201"}'
+        values: '0+100x599 59900x1 60000+100x40'
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="503"}'
+        values: '0x599 100+100x1 200x40'
+    alert_rule_test:
+      - eval_time: 603m
+        alertname: ClaimsApiSubmitAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 630m
+        alertname: ClaimsApiSubmitAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 630m
+        alertname: ClaimsApiSubmitAvailabilitySlowBurn
+        exp_alerts: []
+
+  # 3. Slow leak: 1% errors for 12 hours. Too slow to wake anyone up,
+  #    but at 2x burn the budget runs out in 14 days. Open a ticket.
+  - name: slow 1% leak opens a ticket, not a page
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="201"}'
+        values: '0+99x720'
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="500"}'
+        values: '0+1x720'
+    alert_rule_test:
+      - eval_time: 12h
+        alertname: ClaimsApiSubmitAvailabilityFastBurn
+        exp_alerts: []
+      - eval_time: 12h
+        alertname: ClaimsApiSubmitAvailabilitySlowBurn
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+              service: claims-api
+              slo: submit-availability
+              sli_type: availability
+              team: claims-platform
+            exp_annotations:
+              summary: "claims-api submit-availability: error budget burning slowly"
+              description: "SLO: 99.5% claim submissions that the server handles without error over 28d. Fires on 10% of the 28d budget in 3d (burn rate 0.9333x, budget gone in ~720h). Error ratio over the long window: 1%."
+              journey: Member submits a claim and receives a confirmation
+              runbook_url: docs/RUNBOOK-claims-api.md
+
+  # 4. Client errors are not valid events: 5x more 422s than successes,
+  #    zero server errors. The SLI stays at 100%, nothing fires.
+  - name: client errors do not burn the budget
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="201"}'
+        values: '0+100x120'
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="422"}'
+        values: '0+500x120'
+    promql_expr_test:
+      - expr: slo:sli_error:ratio_rate1h{slo="submit-availability"}
+        eval_time: 90m
+        exp_samples:
+          - labels: 'slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-availability",sli_type="availability"}'
+            value: 0
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: ClaimsApiSubmitAvailabilityFastBurn
+        exp_alerts: []
+
+  # 4b. ...and they must not dilute real errors either. 10% server errors
+  #     hidden in a flood of 422s is still a 10% failure rate for real users.
+  #     If 4xx counted as valid traffic, this would look like 1.7% and stay silent.
+  - name: client errors do not hide an outage
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="201"}'
+        values: '0+90x120'
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="503"}'
+        values: '0+10x120'
+      - series: 'http_requests_total{job="claims-api",route="/claims",method="POST",code="422"}'
+        values: '0+500x120'
+    promql_expr_test:
+      - expr: round(slo:sli_error:ratio_rate1h{slo="submit-availability"}, 0.001)
+        eval_time: 90m
+        exp_samples:
+          - labels: '{service="claims-api",slo="submit-availability",sli_type="availability"}'
+            value: 0.1
+
+  # 5. Latency: 20% of submissions take longer than 2 seconds for 2 hours.
+  #    The latency SLO allows 1%, so this is a 20x burn. Page.
+  - name: slow submissions page on the latency SLO
+    interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="claims-api",route="/claims",method="POST",code="201",le="2.0"}'
+        values: '0+80x120'
+      - series: 'http_request_duration_seconds_count{job="claims-api",route="/claims",method="POST",code="201"}'
+        values: '0+100x120'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: ClaimsApiSubmitLatencyFastBurn
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              service: claims-api
+              slo: submit-latency
+              sli_type: latency
+              team: claims-platform
+            exp_annotations:
+              summary: "claims-api submit-latency: error budget burning fast"
+              description: "SLO: 99.0% claim submissions that complete in under 2 seconds over 28d. Fires on 2% of the 28d budget in 1h (burn rate 13.44x, budget gone in ~50h) or 5% of the 28d budget in 6h (burn rate 5.6x, budget gone in ~120h). Error ratio over the long window: 20%."
+              journey: Member submits a claim and receives a confirmation
+              runbook_url: docs/RUNBOOK-claims-api.md

@@ -1,0 +1,33 @@
+# SLOs for the claims-api demo service, written the way a team would own them:
+# one file per service, reviewed in a pull request, turned into Prometheus
+# rules by `make generate`. Nobody hand-edits the generated rules.
+#
+# The user journey: a member submits a dental claim and gets a confirmation.
+service: claims-api
+owner: claims-platform
+journey: Member submits a claim and receives a confirmation
+window: 28d
+runbook_url: docs/RUNBOOK-claims-api.md
+
+slos:
+  - name: submit-availability
+    type: availability
+    objective: 99.5
+    description: Claim submissions that the server handles without error
+    metric: http_requests_total
+    selector: 'job="claims-api",route="/claims",method="POST"'
+    # SLI = good events / valid events.
+    # Bad events: server errors. Client errors (4xx, e.g. a malformed claim)
+    # are not valid events, so they neither help nor hurt the SLI.
+    error_codes: '5..'
+    exclude_codes: '4..'
+
+  - name: submit-latency
+    type: latency
+    objective: 99.0
+    description: Claim submissions that complete in under 2 seconds
+    metric: http_request_duration_seconds
+    selector: 'job="claims-api",route="/claims",method="POST"'
+    # Must match a histogram bucket boundary in the service (2.0 is one).
+    threshold_seconds: 2.0
+    exclude_codes: '4..'

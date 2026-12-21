@@ -1,0 +1,29 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: end-of-file-fixer
+      - id: detect-private-key
+
+  - repo: https://github.com/psf/black
+    rev: 26.12.0
+    hooks:
+      - id: black
+
+  # Fails the commit if slos/*.slo.yaml changed but `make generate` wasn't run.
+  - repo: local
+    hooks:
+      - id: slo-generated-up-to-date
+        name: generated SLO rules match the specs
+        entry: python3 -m slo_gen check
+        language: system
+        pass_filenames: false
+        files: ^(slos/|slo_gen/|generated/)

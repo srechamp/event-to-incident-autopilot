@@ -1,0 +1,27 @@
+# Every alert goes to the incident bridge, which turns it into one incident
+# per service + SLO + alert (deduplicated), and resolves it when it clears.
+route:
+  receiver: incident-bridge
+  group_by: [alertname, service, slo]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['severity="page"']
+      receiver: incident-bridge
+    - matchers: ['severity="ticket"']
+      receiver: incident-bridge
+      repeat_interval: 24h
+
+# Noise control: when an SLO is already paging, don't also open a ticket
+# for the same SLO. One problem, one notification.
+inhibit_rules:
+  - source_matchers: ['severity="page"']
+    target_matchers: ['severity="ticket"']
+    equal: [service, slo]
+
+receivers:
+  - name: incident-bridge
+    webhook_configs:
+      - url: http://incident-bridge:8001/alerts
+        send_resolved: true

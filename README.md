@@ -40,7 +40,7 @@ flowchart LR
 
 ## Quick start
 
-Needs Python 3.11+ and Docker.
+Python required >=3.11 + Docker
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
