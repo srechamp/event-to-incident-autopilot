@@ -58,31 +58,31 @@ groups:
       slo: submit-availability
       sli_type: availability
   - record: slo:burn_rate:1h
-    expr: slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-availability"} / 0.005
+    expr: slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-availability"} / 0.0005
     labels:
       service: claims-api
       slo: submit-availability
       sli_type: availability
   - record: slo:burn_rate:6h
-    expr: slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-availability"} / 0.005
+    expr: slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-availability"} / 0.0005
     labels:
       service: claims-api
       slo: submit-availability
       sli_type: availability
   - record: slo:burn_rate:3d
-    expr: slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-availability"} / 0.005
+    expr: slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-availability"} / 0.0005
     labels:
       service: claims-api
       slo: submit-availability
       sli_type: availability
   - record: slo:objective:ratio
-    expr: vector(0.995)
+    expr: vector(0.9995)
     labels:
       service: claims-api
       slo: submit-availability
       sli_type: availability
   - record: slo:error_budget:remaining_ratio
-    expr: 1 - (slo:sli_error:ratio_rate28d{service="claims-api",slo="submit-availability"} / 0.005)
+    expr: 1 - (slo:sli_error:ratio_rate28d{service="claims-api",slo="submit-availability"} / 0.0005)
     labels:
       service: claims-api
       slo: submit-availability
@@ -154,31 +154,31 @@ groups:
       slo: submit-latency
       sli_type: latency
   - record: slo:burn_rate:1h
-    expr: slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-latency"} / 0.01
+    expr: slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-latency"} / 0.001
     labels:
       service: claims-api
       slo: submit-latency
       sli_type: latency
   - record: slo:burn_rate:6h
-    expr: slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-latency"} / 0.01
+    expr: slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-latency"} / 0.001
     labels:
       service: claims-api
       slo: submit-latency
       sli_type: latency
   - record: slo:burn_rate:3d
-    expr: slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-latency"} / 0.01
+    expr: slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-latency"} / 0.001
     labels:
       service: claims-api
       slo: submit-latency
       sli_type: latency
   - record: slo:objective:ratio
-    expr: vector(0.99)
+    expr: vector(0.999)
     labels:
       service: claims-api
       slo: submit-latency
       sli_type: latency
   - record: slo:error_budget:remaining_ratio
-    expr: 1 - (slo:sli_error:ratio_rate28d{service="claims-api",slo="submit-latency"} / 0.01)
+    expr: 1 - (slo:sli_error:ratio_rate28d{service="claims-api",slo="submit-latency"} / 0.001)
     labels:
       service: claims-api
       slo: submit-latency
@@ -188,15 +188,15 @@ groups:
   - alert: ClaimsApiSubmitAvailabilityFastBurn
     expr: |
       (
-        slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-availability"} > 0.0672
+        slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-availability"} > 0.00672
         and
-        slo:sli_error:ratio_rate5m{service="claims-api",slo="submit-availability"} > 0.0672
+        slo:sli_error:ratio_rate5m{service="claims-api",slo="submit-availability"} > 0.00672
       )
       or
       (
-        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-availability"} > 0.028
+        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-availability"} > 0.0028
         and
-        slo:sli_error:ratio_rate30m{service="claims-api",slo="submit-availability"} > 0.028
+        slo:sli_error:ratio_rate30m{service="claims-api",slo="submit-availability"} > 0.0028
       )
     labels:
       severity: page
@@ -205,15 +205,15 @@ groups:
       team: claims-platform
     annotations:
       summary: 'claims-api submit-availability: error budget burning fast'
-      description: 'SLO: 99.5% claim submissions that the server handles without error over 28d. Fires on 2% of the 28d budget in 1h (burn rate 13.44x, budget gone in ~50h) or 5% of the 28d budget in 6h (burn rate 5.6x, budget gone in ~120h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
+      description: 'SLO: 99.95% claim submissions that the server handles without error over 28d. Fires on 2% of the 28d budget in 1h (burn rate 13.44x, budget gone in ~50h) or 5% of the 28d budget in 6h (burn rate 5.6x, budget gone in ~120h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
       journey: Member submits a claim and receives a confirmation
       runbook_url: docs/RUNBOOK-claims-api.md
   - alert: ClaimsApiSubmitAvailabilitySlowBurn
     expr: |
       (
-        slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-availability"} > 0.0046666667
+        slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-availability"} > 0.0004666667
         and
-        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-availability"} > 0.0046666667
+        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-availability"} > 0.0004666667
       )
     labels:
       severity: ticket
@@ -222,21 +222,21 @@ groups:
       team: claims-platform
     annotations:
       summary: 'claims-api submit-availability: error budget burning slowly'
-      description: 'SLO: 99.5% claim submissions that the server handles without error over 28d. Fires on 10% of the 28d budget in 3d (burn rate 0.9333x, budget gone in ~720h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
+      description: 'SLO: 99.95% claim submissions that the server handles without error over 28d. Fires on 10% of the 28d budget in 3d (burn rate 0.9333x, budget gone in ~720h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
       journey: Member submits a claim and receives a confirmation
       runbook_url: docs/RUNBOOK-claims-api.md
   - alert: ClaimsApiSubmitLatencyFastBurn
     expr: |
       (
-        slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-latency"} > 0.1344
+        slo:sli_error:ratio_rate1h{service="claims-api",slo="submit-latency"} > 0.01344
         and
-        slo:sli_error:ratio_rate5m{service="claims-api",slo="submit-latency"} > 0.1344
+        slo:sli_error:ratio_rate5m{service="claims-api",slo="submit-latency"} > 0.01344
       )
       or
       (
-        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-latency"} > 0.056
+        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-latency"} > 0.0056
         and
-        slo:sli_error:ratio_rate30m{service="claims-api",slo="submit-latency"} > 0.056
+        slo:sli_error:ratio_rate30m{service="claims-api",slo="submit-latency"} > 0.0056
       )
     labels:
       severity: page
@@ -245,15 +245,15 @@ groups:
       team: claims-platform
     annotations:
       summary: 'claims-api submit-latency: error budget burning fast'
-      description: 'SLO: 99.0% claim submissions that complete in under 2 seconds over 28d. Fires on 2% of the 28d budget in 1h (burn rate 13.44x, budget gone in ~50h) or 5% of the 28d budget in 6h (burn rate 5.6x, budget gone in ~120h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
+      description: 'SLO: 99.9% claim submissions that complete in under 2 seconds over 28d. Fires on 2% of the 28d budget in 1h (burn rate 13.44x, budget gone in ~50h) or 5% of the 28d budget in 6h (burn rate 5.6x, budget gone in ~120h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
       journey: Member submits a claim and receives a confirmation
       runbook_url: docs/RUNBOOK-claims-api.md
   - alert: ClaimsApiSubmitLatencySlowBurn
     expr: |
       (
-        slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-latency"} > 0.0093333333
+        slo:sli_error:ratio_rate3d{service="claims-api",slo="submit-latency"} > 0.0009333333
         and
-        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-latency"} > 0.0093333333
+        slo:sli_error:ratio_rate6h{service="claims-api",slo="submit-latency"} > 0.0009333333
       )
     labels:
       severity: ticket
@@ -262,6 +262,6 @@ groups:
       team: claims-platform
     annotations:
       summary: 'claims-api submit-latency: error budget burning slowly'
-      description: 'SLO: 99.0% claim submissions that complete in under 2 seconds over 28d. Fires on 10% of the 28d budget in 3d (burn rate 0.9333x, budget gone in ~720h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
+      description: 'SLO: 99.9% claim submissions that complete in under 2 seconds over 28d. Fires on 10% of the 28d budget in 3d (burn rate 0.9333x, budget gone in ~720h). Error ratio over the long window: {{ $value | humanizePercentage }}.'
       journey: Member submits a claim and receives a confirmation
       runbook_url: docs/RUNBOOK-claims-api.md

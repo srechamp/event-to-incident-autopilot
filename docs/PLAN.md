@@ -1,7 +1,6 @@
 # The Build plan
 
-
-## Wednesday: SLOs as code (done)
+~~## Wednesday: SLOs as code (done)~~
 
 - [x] Claims demo service with request and latency metrics, and fault injection
 - [x] SLO spec per service in YAML (`slos/claims-api.slo.yaml`)

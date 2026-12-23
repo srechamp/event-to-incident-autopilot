@@ -12,7 +12,7 @@ runbook_url: docs/RUNBOOK-claims-api.md
 slos:
   - name: submit-availability
     type: availability
-    objective: 99.5
+    objective: 99.95
     description: Claim submissions that the server handles without error
     metric: http_requests_total
     selector: 'job="claims-api",route="/claims",method="POST"'
@@ -24,7 +24,7 @@ slos:
 
   - name: submit-latency
     type: latency
-    objective: 99.0
+    objective: 99.9
     description: Claim submissions that complete in under 2 seconds
     metric: http_request_duration_seconds
     selector: 'job="claims-api",route="/claims",method="POST"'

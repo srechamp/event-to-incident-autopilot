@@ -25,7 +25,7 @@
         "x": 0,
         "y": 0
       },
-      "title": "submit-availability: 99.5% over 28d. Claim submissions that the server handles without error"
+      "title": "submit-availability: 99.95% over 28d. Claim submissions that the server handles without error"
     },
     {
       "id": 2,
@@ -65,7 +65,7 @@
               },
               {
                 "color": "green",
-                "value": 0.995
+                "value": 0.9995
               }
             ]
           }
@@ -308,7 +308,7 @@
         "x": 0,
         "y": 7
       },
-      "title": "submit-latency: 99.0% over 28d. Claim submissions that complete in under 2 seconds"
+      "title": "submit-latency: 99.9% over 28d. Claim submissions that complete in under 2 seconds"
     },
     {
       "id": 7,
@@ -348,7 +348,7 @@
               },
               {
                 "color": "green",
-                "value": 0.99
+                "value": 0.999
               }
             ]
           }
