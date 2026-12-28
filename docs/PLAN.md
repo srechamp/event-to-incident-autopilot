@@ -1,6 +1,6 @@
 # The Build plan
 
-~~## Wednesday: SLOs as code (done)~~
+~~## Phase 0: SLOs as code~~
 
 - [x] Claims demo service with request and latency metrics, and fault injection
 - [x] SLO spec per service in YAML (`slos/claims-api.slo.yaml`)
@@ -10,20 +10,20 @@
 - [x] Incident bridge in dry-run mode: one deduplicated incident per service and SLO
 - [x] Tested end to end against real Prometheus and Alertmanager
 
-**Your part tonight (30 minutes):** unzip, `make install`, `make test`, then
+**Quick Start (~30 minutes):** unzip, `make install`, `make test`, then
 `make up` and open Grafana on localhost:3000. Read `docs/SLO-PRIMER.md`
 aloud once.
 
-## Thursday: watch it work, and measure noise
+## Phase 1: watch it work, and measure noise
 
-- [ ] `make up`, let it run, then `make outage` and watch the dashboard and `make status`
-- [ ] `make calm` and watch the page resolve and the incident close
-- [ ] Screenshot the dashboard during the outage
+- [x] `make up`, let it run, then `make outage` and watch the dashboard and `make status`
+- [x] `make calm` and watch the page resolve and the incident close
+- [x] Screenshot the dashboard during the outage
 - [ ] Write `scripts/noise_compare.py`: simulate a week of traffic with a few blips and one real incident;
       count pages from a naive "error rate > 1% for 5 minutes" alert versus the burn-rate alerts
 - [ ] Put the result in the README as one sentence with numbers
 
-## Friday: ServiceNow
+## Phase 2: ServiceNow
 
 - [ ] Get a free Personal Developer Instance at developer.servicenow.com
 - [ ] In `services/incident_bridge/app.py`, add a client for the Table API
@@ -32,7 +32,7 @@ aloud once.
 - [ ] Keep credentials in environment variables only; never commit them
 - [ ] Tests with the HTTP calls mocked; one manual run against the instance
 
-## Saturday: self-healing and AIOps
+## Phase 3: self-healing and AIOps
 
 - [ ] Remediation hook: on a page for a known failure mode, run a guarded action
       (for the demo, `POST /admin/chaos {}` stands in for a rollback); rate-limit it, log it,
@@ -40,7 +40,7 @@ aloud once.
 - [ ] Anomaly detection on the 5-minute SLI (an exponentially weighted moving average with a
       z-score), and group alerts that start within a few minutes of each other into one incident
 
-## Sunday: readiness gate and rehearsal
+## Phase 4: readiness gate
 
 - [ ] `scripts/readiness.py` + CI step: fail if a service has no SLO spec, no generated alerts,
       or a runbook link that doesn't exist

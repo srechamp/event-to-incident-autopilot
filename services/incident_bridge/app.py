@@ -1,13 +1,13 @@
-"""incident-bridge: Alertmanager webhook -> incident record.
+# incident-bridge: Alertmanager webhook -> incident record.
 
-Tonight (dry run): turns each alert into the ServiceNow incident it *would*
-create, update or resolve, keyed by a stable correlation ID so a repeated
-alert updates one incident instead of opening a new one. Records go to
-INCIDENT_LOG (JSON lines) and GET /incidents.
+# Tonight (dry run): turns each alert into the ServiceNow incident it *would*
+# create, update or resolve, keyed by a stable correlation ID so a repeated
+# alert updates one incident instead of opening a new one. Records go to
+# INCIDENT_LOG (JSON lines) and GET /incidents.
 
-Friday: set SNOW_INSTANCE, SNOW_USER and SNOW_PASSWORD to send the same
-payloads to a ServiceNow developer instance (see docs/PLAN.md, day 3).
-"""
+# Next: set SNOW_INSTANCE, SNOW_USER and SNOW_PASSWORD to send the same
+# payloads to a ServiceNow developer instance (see docs/PLAN.md, day 3).
+
 
 from __future__ import annotations
 
