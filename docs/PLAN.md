@@ -18,7 +18,7 @@ aloud once.
 
 - [ ] `make up`, let it run, then `make outage` and watch the dashboard and `make status`
 - [ ] `make calm` and watch the page resolve and the incident close
-- [ ] Screenshot the dashboard during the outage (interview material)
+- [ ] Screenshot the dashboard during the outage
 - [ ] Write `scripts/noise_compare.py`: simulate a week of traffic with a few blips and one real incident;
       count pages from a naive "error rate > 1% for 5 minutes" alert versus the burn-rate alerts
 - [ ] Put the result in the README as one sentence with numbers
