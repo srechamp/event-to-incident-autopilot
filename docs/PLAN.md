@@ -11,8 +11,7 @@
 - [x] Tested end to end against real Prometheus and Alertmanager
 
 **Quick Start (~30 minutes):** unzip, `make install`, `make test`, then
-`make up` and open Grafana on localhost:3000. Read `docs/SLO-PRIMER.md`
-aloud once.
+`make up` and open Grafana on localhost:3000. Next head over to `docs/SLO-PRIMER.md` to connect the dots 
 
 ## Phase 1: watch it work, and measure noise
 
